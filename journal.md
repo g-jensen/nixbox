@@ -77,16 +77,61 @@ failed to connect to the docker API at unix:///run/user/1001/podman/podman.sock;
 Error: executing /usr/lib/docker/cli-plugins/docker-compose -f compose.yaml up: exit status 1
 ```
 
-Which I fixed by installing `podman-compose` and running that instead. I could've stopped there but instead I created `~/.config/containers/containers.conf` with contents
+which I fixed by installing `podman-compose` and running that instead. I could've stopped there but instead I created `~/.config/containers/containers.conf` with contents
 ```
 [engine]
 compose_providers = ["podman-compose"]
 ```
 which allowed me to run the original `podman compose` command instead.
 
+## devbox Bash Script
+
+I wanted an easy way to run the `devbox`, so I wrote a script like so:
+```bash
+#!/bin/bash
+
+set -e
+COMPOSE=$(dirname "$0")/compose.yaml
+podman compose -f "$COMPOSE" up -d
+podman compose -f "$COMPOSE" exec devbox nix develop --ignore-environment --keep HOME --keep TERM
+```
+
+This way, if I run the script and the container isn't running, it starts it and enters, otherwise it only enters. This also meant that I had to change `compose.yaml` to sleep instead of entering a shell:
+```
+...
+	  - devbox-nix:/nix
+	init: true
+	command: sleep infinity
+volumes:
+...
+```
+
+This seemed to work even in other directories, so I made a symlink to it on my PATH:
+```sh
+ln -s $PWD/devbox $HOME/.local/bin/devbox
+```
+
+But this actually broke functionality in other directories, since `$(dirname "$0")` doesn't follow symlinks, so I add to use this ClaudeSlop function instead:
+
+```bash
+get_script_dir() {
+    local src="$0"
+    local dir
+    while [ -L "$src" ]; do
+        dir="$(cd -P "$(dirname "$src")" >/dev/null 2>&1 && pwd)"
+        src="$(readlink "$src")"
+        # a relative link target is relative to the link's own directory
+        [[ "$src" != /* ]] && src="$dir/$src"
+    done
+    cd -P "$(dirname "$src")" >/dev/null 2>&1 && pwd
+}
+```
+
+Lastly, I added `export PODMAN_COMPOSE_WARNING_LOGS=false` to stop some annoying logs from popping up when I ran `devbox`.
+
 ## Package List
 
-I've been using this command to list the packages available to me on my PATH inside the container:
+I've been using this ClaudeSlop command to list the packages available to me on my PATH inside the container:
 ```sh
 echo "$PATH" | tr ':' '\n' | sed -E 's|/nix/store/[a-z0-9]+-||; s|/bin$||'
 ```

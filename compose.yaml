@@ -4,8 +4,7 @@ services:
     volumes:
       - ./workspace:/workspace
       - devbox-nix:/nix
-    stdin_open: true
-    tty: true
-    command: nix develop --ignore-environment --keep HOME --keep TERM
+    init: true # needed to make sure sleep can be killed instantly
+    command: sleep infinity
 volumes:
   devbox-nix:
