@@ -140,6 +140,14 @@ echo "$PATH" | tr ':' '\n' | sed -E 's|/nix/store/[a-z0-9]+-||; s|/bin$||'
 
 I realized that my .gitignore file wasn't doing anything other than ignoring *everything*, so I just removed the superfluous lines. I want to ignore everything because I don't want random stuff from `workspace/` tracked, but I do want specific things (e.g. `workspace/flake.nix`) tracked. Now, if I want to track a file, I just `git add -f <file>`. Simple enough.
 
+## homedir
+
+Earlier today I noted that I might want to add a home directory bind mount to allow for configuration of the environment. That time has come. For now I just want a custom PS1 var to make my bash prompt look nice. This was simple enough to implement, I just created `homedir` and mounted that to `/root` in the container and then created `homedir/.bashrc` which sets the PS1 variable. I did check beforehand to make sure Nix puts me in a Bash shell by running `echo $SHELL`, and luckily my suspicion was correct.
+
+I made sure to only add `homedir/.bashrc` to the git tracking because Nix also puts a bunch of cache in the home directory: another nice thing about git-ignoring all files by default.
+
+Like I said previously, I'd probably remove this `homedir/` feature when I set this environment up for agents (to ensure pure reproducibility and plus, why would they need it?), but it's nice to have personally.
+
 ## Notes
 
 * Check if `cacert` is really needed as a package.
