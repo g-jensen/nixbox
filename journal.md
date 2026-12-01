@@ -14,7 +14,7 @@ Error: conmon failed: exit status 1
 
 `/usr/share/containers/container.conf.d/00-containers-arch.conf` specifies `log_driver = "journald"` but I didn't have `journald` installed.
 
-### Solution
+### ClaudeSlop Solution
 
 Create file `~/.config/containers/containers.conf.d/99-logdriver.conf` with contents
 ```
@@ -28,7 +28,7 @@ At first, I tried creating `~/.config/containers/containers.conf` with the conte
 
 ### Conclusion
 
-My guess is that `00-containers-arch.conf` is evaluated first because of the `00` and `99-logdriver.conf` is evaluated later because of `99`. I don't know exactly what `"k8s-file"` means in practice or where the logs actually go now; supposedly to some file.
+My guess is that `00-containers-arch.conf` is evaluated first because of the `00` and `99-logdriver.conf` is evaluated later because of `99`. I don't know exactly what `"k8s-file"` means in practice (something with k8s I guess) or where the logs actually go now; supposedly to some file.
 
 ## git Initialization
 
@@ -135,6 +135,10 @@ I've been using this ClaudeSlop command to list the packages available to me on 
 ```sh
 echo "$PATH" | tr ':' '\n' | sed -E 's|/nix/store/[a-z0-9]+-||; s|/bin$||'
 ```
+
+## .gitignore
+
+I realized that my .gitignore file wasn't doing anything other than ignoring *everything*, so I just removed the superfluous lines. I want to ignore everything because I don't want random stuff from `workspace/` tracked, but I do want specific things (e.g. `workspace/flake.nix`) tracked. Now, if I want to track a file, I just `git add -f <file>`. Simple enough.
 
 ## Notes
 
