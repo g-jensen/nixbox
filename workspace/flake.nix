@@ -1,5 +1,7 @@
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
 
   outputs = { nixpkgs, ... }:
     let
@@ -8,7 +10,10 @@
       devShells = forAll (system:
         let pkgs = nixpkgs.legacyPackages.${system}; in {
           default = pkgs.mkShell {
-            packages = with pkgs; [ git ripgrep python3 ];
+            packages = with pkgs; [ 
+              nix cacert 
+              git ripgrep python3 
+            ];
           };
         });
     };

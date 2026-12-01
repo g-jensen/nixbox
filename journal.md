@@ -1,10 +1,8 @@
-# Journal
+# 2026/11/30
 
-## 2026/11/30
+## podman conmon Issue
 
-### podman conmon Issue
-
-#### Failure
+### Failure
 
 ```sh
 $ podman run --rm docker.io/library/hello-world
@@ -12,11 +10,11 @@ $ podman run --rm docker.io/library/hello-world
 Error: conmon failed: exit status 1
 ```
 
-#### Problem
+### Problem
 
 `/usr/share/containers/container.conf.d/00-containers-arch.conf` specifies `log_driver = "journald"` but I didn't have `journald` installed.
 
-#### Solution
+### Solution
 
 Create file `~/.config/containers/containers.conf.d/99-logdriver.conf` with contents
 ```
@@ -24,10 +22,51 @@ Create file `~/.config/containers/containers.conf.d/99-logdriver.conf` with cont
 log_driver = "k8s-file"
 ```
 
-#### Other Steps
+### Other Steps
 
 At first, I tried creating `~/.config/containers/containers.conf` with the contents, but that didn't work.
 
-#### Conclusion
+### Conclusion
 
-My guess is that `00-containers-arch.conf` is evaluated first because of the `00` and `99-logdriver.conf` is evaluated later because of `99`. I don't know exactly what `"k8s-file"` means in practice or where the logs actually go now.
+My guess is that `00-containers-arch.conf` is evaluated first because of the `00` and `99-logdriver.conf` is evaluated later because of `99`. I don't know exactly what `"k8s-file"` means in practice or where the logs actually go now; supposedly to some file.
+
+## git Initialization
+
+I setup a (local, for now) git repository to keep track of the devbox environment. The goal of this specific repository is to only keep track of the configuration of the environment. Hence the only tracked files are `Dockerfile`, `journal.md`, `workspace/flake.nix`, and `workspace/flake.lock`. Actual projects in `workspace/` will have their own separate tracking.
+
+# 2026/12/01
+
+## Nix Shell
+
+Originally I was using this command to run the dev environment:
+
+```sh
+podman run --rm -it \
+-v "$PWD/workspace":/workspace:Z \
+-v devbox-nix:/nix \
+-v devbox-home:/root \
+-w /workspace \
+devbox nix develop
+```
+
+but now I've switched to this:
+
+```sh
+podman run --rm -it \
+-v "$PWD/workspace":/workspace:Z \
+-v devbox-nix:/nix \
+-w /workspace \
+devbox nix develop --ignore-environment --keep HOME --keep TERM
+```
+
+which required me to add `nix` and `cacert` to the list of packages in `workspace/flake.nix`. This switch was inspired by the fact that Nix's profile system could be used inside of a container to install packages that would be available in the environment even after restarting the container, but not when doing a fresh install on a different computer. 
+This is bad because this is the whole point of reproducible environments. Restarting a container should be functionally the same as installing the environment on a new computer. There is of course caveats to this, which is that the `devbox-nix` volume is mounted as `/nix`, which persists between restarts, but this should really only be used for caching purposes. I also still like the idea of being able to try out programs in a container and then discard them later if they weren't useful. Otherwise, the entire environment would have to be rebuild for each restart, meaning every program is enumerated in `workspace/flake.nix`.
+
+To achieve this, the new command no longer mounts `devbox-home` as that could contain machine-specific configuration, and the `nix develop` command also includes `--ignore-environment` which ignores any inherited environment from the default shell environment of the container. This ensures that any programs added using the Nix's profile system will not be available in the Nix environment, even if they are installed in the `devbox-nix` volume. Note that this doesn't stop untracked programs from being installed; rather, it simply stops them from being used, which is sufficient for reproducibility purposes.
+
+Regarding the lack of a `devbox-home` mount, in the future it may be useful to add a read-only git-tracked bind mount for `/root` (the home directory in the container). I can see this being especially useful for my personal dev environment, and less (however still) useful for agent environments. The mount would be read-only so that it isn't unexpectedly changed and then something in the environment breaks, and so that it is usable between multiple containers at the same time. And the mount would be git-tracked because the git repository containing the Dockerfile, nix files, etc. is essentally the environment definition. So if something is to be added to the environment, it must be tracked there.
+
+## Notes
+
+* Check if `cacert` is really needed as a package.
+* Allow the container to be restarted from the inside. This could be useful for agents that add something to the environment (`flake.nix`) and now need to restart their container to see the change. One way to do this is to inject a message into the Pi (my agent harness of choice) conversation after a restart which says something like "restart successful" which serves to continue the conversation where it ended.
