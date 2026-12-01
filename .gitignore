@@ -1,5 +1,6 @@
 ~Dockerfile
 ~journal.md
+~compose.yaml
 ~workspace/flake.nix
 ~workspace/flake.lock
 **
