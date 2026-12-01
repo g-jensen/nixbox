@@ -1,0 +1,11 @@
+services:
+  devbox:
+    build: .
+    volumes:
+      - ./workspace:/workspace
+      - devbox-nix:/nix
+    stdin_open: true
+    tty: true
+    command: nix develop --ignore-environment --keep HOME --keep TERM
+volumes:
+  devbox-nix:

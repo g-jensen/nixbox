@@ -66,6 +66,31 @@ To achieve this, the new command no longer mounts `devbox-home` as that could co
 
 Regarding the lack of a `devbox-home` mount, in the future it may be useful to add a read-only git-tracked bind mount for `/root` (the home directory in the container). I can see this being especially useful for my personal dev environment, and less (however still) useful for agent environments. The mount would be read-only so that it isn't unexpectedly changed and then something in the environment breaks, and so that it is usable between multiple containers at the same time. And the mount would be git-tracked because the git repository containing the Dockerfile, nix files, etc. is essentally the environment definition. So if something is to be added to the environment, it must be tracked there.
 
+## Compose
+
+I was getting this error when trying to compose this environment:
+```sh
+$ podman compose -f compose.yaml up
+>>>> Executing external compose provider "/usr/lib/docker/cli-plugins/docker-compose". Please see podman-compose(1) for how to disable this message. <<<<
+
+failed to connect to the docker API at unix:///run/user/1001/podman/podman.sock; check if the path is correct and if the daemon is running: dial unix /run/user/1001/podman/podman.sock: connect: no such file or directory
+Error: executing /usr/lib/docker/cli-plugins/docker-compose -f compose.yaml up: exit status 1
+```
+
+Which I fixed by installing `podman-compose` and running that instead. I could've stopped there but instead I created `~/.config/containers/containers.conf` with contents
+```
+[engine]
+compose_providers = ["podman-compose"]
+```
+which allowed me to run the original `podman compose` command instead.
+
+## Package List
+
+I've been using this command to list the packages available to me on my PATH inside the container:
+```sh
+echo "$PATH" | tr ':' '\n' | sed -E 's|/nix/store/[a-z0-9]+-||; s|/bin$||'
+```
+
 ## Notes
 
 * Check if `cacert` is really needed as a package.
