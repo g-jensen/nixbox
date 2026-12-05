@@ -152,3 +152,9 @@ Like I said previously, I'd probably remove this `homedir/` feature when I set t
 
 * Check if `cacert` is really needed as a package.
 * Allow the container to be restarted from the inside. This could be useful for agents that add something to the environment (`flake.nix`) and now need to restart their container to see the change. One way to do this is to inject a message into the Pi (my agent harness of choice) conversation after a restart which says something like "restart successful" which serves to continue the conversation where it ended.
+
+# 2026/12/05
+
+## Profiles
+
+I recently added the ability to define profiles in `workspace/flake.nix` and run them with the `devbox` script. In the flake file, you can see a `default` profile and a `python` profile. If you just run `$ devbox`, it starts a shell with the `default` profile. If you run `$ devbox python` it starts a shell with the `python` profile. The point of this is that I want to be able to copy my dev environment *definition* (just a few files) to different machines and run them without needed to download *every* package defined in the flake file. Now, for example, if I only want to work with Python on my desktop, and only with `vim` on my laptop, I can share the environment definition (this repo) between them while only having Python downloaded on my desktop and only having `vim` downloaded on my laptop. And if I ever decide I actually want to do my Python development on my laptop, I just run `devbox python`. But I don't have to.
