@@ -1,11 +1,11 @@
 services:
-  devbox:
+  nixbox:
     build: .
     volumes:
       - ./workspace:/workspace
       - ./homedir:/root
-      - devbox-nix:/nix
+      - nixbox-nix:/nix
     init: true # needed to make sure sleep can be killed instantly
     command: sleep infinity
 volumes:
-  devbox-nix:
+  nixbox-nix:
