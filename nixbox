@@ -1,0 +1,20 @@
+#!/bin/bash
+set -e
+
+# Inspired by Claude
+get_script_dir() {
+    local src="$0"
+    local dir
+    while [ -L "$src" ]; do
+        dir="$(cd -P "$(dirname "$src")" >/dev/null 2>&1 && pwd)"
+        src="$(readlink "$src")"
+        # a relative link target is relative to the link's own directory
+        [[ "$src" != /* ]] && src="$dir/$src"
+    done
+    cd -P "$(dirname "$src")" >/dev/null 2>&1 && pwd
+}
+
+export PODMAN_COMPOSE_WARNING_LOGS=false
+COMPOSE=$(get_script_dir)/compose.yaml
+podman compose -f "$COMPOSE" up -d
+podman compose -f "$COMPOSE" exec nixbox nix develop ".#${1:-default}" --ignore-environment --keep HOME --keep TERM
