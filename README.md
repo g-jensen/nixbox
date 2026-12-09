@@ -2,15 +2,25 @@
 
 ## Quick Start
 
-Requirements: `podman`
+Requirements: `podman` (or `docker`; see notes)
 
 Run: `./nixbox`
 
 Add to your path: `ln -s $PWD/nixbox <somewhere on your path>/nixbox`
 
+## Notes
+
+### Podman vs Docker
+
+I prefer podman becuase it doesn't run as root, but you can use docker instead by changing a single line in the `nixbox` script: `CONTAINER=podman` -> `CONTAINER=docker`.
+
+### Images
+
+To build the image, nixbox pulls the `nixos/nix` image which is pretty big (~1GB), so if you want to save space, you can delete the `nixos/nix` image after an initial run of `./nixbox`.
+
 ## Guide
 
-Configuration can be edited in `workspace/flake.nix`.
+Configuration can be edited in `workspace/flake.nix`. `workspace/` is also the main mount where I put projects. `./homedir` is mounted to `/root` so you can also manage your various dotfiles there.
 
 There are different profiles. By default, the `nixbox` script uses the `default` profile in `flake.nix`. There is an example `python` profile which you can run by specifying: `nixbox python`.
 
