@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Inspired by Claude
+# Inspired by Claude. This just follows symlinks to get the true directory of this script so that you can `ln -s` to it.
 get_script_dir() {
     local src="$0"
     local dir
