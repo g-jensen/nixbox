@@ -2,7 +2,7 @@
 
 ## Quick Start
 
-Requirements: `podman` (or `docker`; see notes)
+Requirements: `podman` and `podman-compose` (or `docker`; see notes)
 
 Run: `./nixbox`
 
