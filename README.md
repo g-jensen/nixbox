@@ -20,7 +20,7 @@ To build the image, nixbox pulls the `nixos/nix` image which is pretty big (~1GB
 
 ## Guide
 
-Configuration can be edited in `workspace/flake.nix`. `workspace/` is also the main mount where I put projects. `./homedir` is mounted to `/root` so you can also manage your various dotfiles there.
+Configuration can be edited in `./workspace/flake.nix` from inside or outside of the container. `/workspace/` is also the main mount where I put projects. `./homedir` is mounted to `/root` so you can also manage your various dotfiles there.
 
 There are different profiles. By default, the `nixbox` script uses the `default` profile in `flake.nix`. There is an example `python` profile which you can run by specifying: `nixbox python`.
 
