@@ -158,3 +158,10 @@ Like I said previously, I'd probably remove this `homedir/` feature when I set t
 ## Profiles
 
 I recently added the ability to define profiles in `workspace/flake.nix` and run them with the `nixbox` script. In the flake file, you can see a `default` profile and a `python` profile. If you just run `$ nixbox`, it starts a shell with the `default` profile. If you run `$ nixbox python` it starts a shell with the `python` profile. The point of this is that I want to be able to copy my dev environment *definition* (just a few files) to different machines and run them without needed to download *every* package defined in the flake file. Now, for example, if I only want to work with Python on my desktop, and only with `vim` on my laptop, I can share the environment definition (this repo) between them while only having Python downloaded on my desktop and only having `vim` downloaded on my laptop. And if I ever decide I actually want to do my Python development on my laptop, I just run `nixbox python`. But I don't have to.
+
+# 2026/12/14
+
+## Reusing Images and Volumes
+
+I was running into an issue where multiple versions of nixbox were each using their own images and volumes which was a big waste of space. This led me to specify an external image and volume so that they can be reused. My only worry is that asyncronous might 
+

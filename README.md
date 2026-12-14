@@ -4,9 +4,21 @@
 
 Requirements: `podman` and `podman-compose` (or `docker`; see notes)
 
-Run: `./nixbox`
+Setup:
 
-Add to your path: `ln -s $PWD/nixbox <somewhere on your path>/nixbox`
+```sh
+$ podman build . --tag nixbox
+
+$ podman volume create nixbox
+```
+
+Run:
+
+```sh
+./nixbox
+```
+
+Add `nixbox` to your path: `ln -s $PWD/nixbox <somewhere on your path>/nixbox`
 
 ## Notes
 

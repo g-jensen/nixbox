@@ -1,11 +1,12 @@
 services:
   nixbox:
-    build: .
+    image: nixbox
     volumes:
       - ./workspace:/workspace
       - ./homedir:/root
-      - nixbox-nix:/nix
+      - nixbox:/nix
     init: true # needed to make sure sleep can be killed instantly
     command: sleep infinity
 volumes:
-  nixbox-nix:
+  nixbox:
+    external: true
